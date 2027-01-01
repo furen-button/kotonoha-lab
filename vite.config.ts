@@ -5,6 +5,9 @@ export default defineConfig({
   base: "/kotonoha-lab/",
   // ないファイルには、公開先と同じく 404 を返す
   appType: "mpa",
+  build: {
+    rolldownOptions: { input: ["index.html", "rhythm/index.html"] },
+  },
   test: {
     include: ["src/**/*.test.ts", "scripts/**/*.test.ts"],
   },

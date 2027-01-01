@@ -1,0 +1,246 @@
+/* 書いている行は、行の下線を濃くして示す */
+#lines input {
+  outline: 0;
+}
+
+input::placeholder {
+  color: #7b8780;
+  font-weight: 400;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 -0.5rem 0.5rem;
+}
+
+.tabs button {
+  padding: 0 0.5rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.tabs [aria-pressed="true"] {
+  box-shadow: inset 0 -2px var(--ink);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+#lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#lines li {
+  padding: 0.55rem 0 0.7rem;
+  border-bottom: 1px solid var(--line);
+}
+
+#lines li:focus-within {
+  border-color: var(--ink);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  padding: 0.1rem 0;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.count {
+  flex: none;
+  font-size: 1.15rem;
+}
+
+.count small {
+  margin-left: 0.35rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.remove {
+  display: none;
+  flex: none;
+  width: 44px;
+  margin: -0.4rem -0.6rem -0.4rem -0.4rem;
+  color: var(--muted);
+  font-size: 1.3rem;
+}
+
+/* 書いている行にだけ出す */
+#lines li:focus-within:not(:only-child) .remove {
+  display: block;
+}
+
+.yomi {
+  display: block;
+  width: 100%;
+  padding: 0.1rem 0 0.35rem;
+  color: var(--muted);
+}
+
+.yomi:focus {
+  color: var(--ink);
+}
+
+/* 1音の幅 --cell は、いちばん長い行が収まるように rhythm.ts で決める */
+.strip {
+  position: relative;
+  display: flex;
+  height: calc(var(--cell) * 1.15);
+}
+
+.mora {
+  flex: none;
+  width: var(--cell);
+  padding-right: 1px;
+}
+
+.mora span {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  overflow: hidden;
+  background: #e6eae3;
+  font-size: calc(var(--cell) * 0.52);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.mora.wide span {
+  font-size: calc(var(--cell) * 0.42);
+}
+
+/* 長い行では、かなを省いて音の並びだけを見せる */
+.tiny .mora span {
+  font-size: 0;
+}
+
+.mora.repeat span {
+  background: #f0d9d3;
+}
+
+.mora.rhyme span {
+  background: var(--red);
+  color: #fff;
+}
+
+.mora.over span {
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.mora.missing span {
+  border: 1px dashed #98a39c;
+  background: none;
+}
+
+.cut {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  left: calc(var(--cell) * var(--at));
+  margin-left: -1px;
+  border-left: 1px solid #98a39c;
+}
+
+.cut.shared {
+  top: -6px;
+  bottom: -6px;
+  margin-left: -2px;
+  border-left: 3px solid var(--blue);
+}
+
+.pattern {
+  display: flex;
+  gap: 3px;
+  margin-top: 7px;
+  color: var(--green);
+  font-size: 0.85rem;
+  line-height: 1.3;
+}
+
+.pattern span {
+  flex: none;
+  width: calc(var(--cell) * var(--size) - 3px);
+  border-top: 3px solid var(--green);
+  text-align: center;
+}
+
+.note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+#actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin: 0 -0.5rem;
+}
+
+#actions button {
+  padding: 0 0.5rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+h2 {
+  margin: 1.4rem 0 0;
+  font-size: 1.05rem;
+}
+
+#views {
+  border-top: 1px solid var(--ink);
+}
+
+#views button {
+  display: grid;
+  grid-template-columns: 4.2rem minmax(0, 1fr);
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.6rem 0.1rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+#views b {
+  font-size: 1.1rem;
+  line-height: 1.4;
+}
+
+#views [data-view="cut"] b {
+  color: var(--blue);
+}
+
+#views [data-view="pattern"] b {
+  color: var(--green);
+}
+
+#views [data-view="sound"] b {
+  color: var(--red);
+}
+
+#views [aria-pressed="true"] {
+  padding-inline: 0.6rem;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+#views [aria-pressed="true"] b {
+  color: inherit;
+}
+
+footer p {
+  margin: 0.4rem 0;
+}

@@ -1,0 +1,90 @@
+:root {
+  --paper: #f4f5f1;
+  --ink: #23302b;
+  --muted: #5c6962;
+  --line: #d5dad3;
+  --red: #a63a2b;
+  --blue: #2d5a78;
+  --green: #4b6b32;
+  color-scheme: light;
+  /* 読み込みを軽くするため、端末に入っている明朝体を使う */
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", "Noto Serif JP", serif;
+  line-height: 1.6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+main {
+  max-width: 35rem;
+  margin: 0 auto;
+  padding: 1.25rem 1.25rem 10rem;
+}
+
+h1 {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+
+button,
+input {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  min-height: 44px;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+nav {
+  display: flex;
+  margin: 0 -0.5rem;
+}
+
+nav a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 0.5rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+  text-underline-offset: 4px;
+}
+
+nav [aria-current] {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+footer {
+  margin-top: 1.75rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+footer a {
+  color: inherit;
+}

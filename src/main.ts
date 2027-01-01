@@ -1,3 +1,4 @@
+import "./base.css";
 import "./style.css";
 import { PARTS_OF_SPEECH, shardKey, type Word } from "./core/dict.ts";
 import { findRhymes, MIN_ENDING, normalizeInput, type RhymeResult } from "./core/rhyme.ts";
