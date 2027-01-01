@@ -1,6 +1,14 @@
 {
-  "name": "SudachiDict small",
-  "version": "20261015",
-  "url": "http://sudachi.s3-website-ap-northeast-1.amazonaws.com/sudachidict-raw/v1/20261015/small_lex.zip",
-  "sha256": "981b78cdc532ce058b34c76cd9acd3c9a6c771cc0ce528d7de92424b21172125"
+  "words": {
+    "name": "SudachiDict small",
+    "version": "20261015",
+    "url": "http://sudachi.s3-website-ap-northeast-1.amazonaws.com/sudachidict-raw/v1/20261015/small_lex.zip",
+    "sha256": "981b78cdc532ce058b34c76cd9acd3c9a6c771cc0ce528d7de92424b21172125"
+  },
+  "familiarity": {
+    "name": "Mozc dictionary_oss",
+    "version": "35102abb61974c3688ba8db6aea47c0798918fa4",
+    "url": "https://raw.githubusercontent.com/google/mozc/35102abb61974c3688ba8db6aea47c0798918fa4/src/data/dictionary_oss/",
+    "sha256": "19ce8f0423f8ad7743b177b64408f91e0f167b1ec8f1cf163e68f83669cc75ee"
+  }
 }

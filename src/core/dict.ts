@@ -14,6 +14,8 @@ export interface Word {
   /** カタカナ */
   reading: string;
   pos: PosCode;
+  /** なじみのある語。先に表示する */
+  familiar?: boolean;
 }
 
 /**
@@ -24,8 +26,11 @@ export function shardKey(vowels: string): string {
   return vowels.slice(-2);
 }
 
+/** 1行に1語。なじみのある語だけ、行の最後に印が付く */
 export function encodeWords(words: readonly Word[]): string {
-  return words.map((w) => `${w.headword}\t${w.reading}\t${w.pos}\n`).join("");
+  return words
+    .map((w) => `${w.headword}\t${w.reading}\t${w.pos}${w.familiar ? "\t1" : ""}\n`)
+    .join("");
 }
 
 export function decodeWords(text: string): Word[] {
@@ -33,7 +38,7 @@ export function decodeWords(text: string): Word[] {
     .split("\n")
     .filter((line) => line !== "")
     .map((line) => {
-      const [headword, reading, pos] = line.split("\t");
-      return { headword, reading, pos } as Word;
+      const [headword, reading, pos, mark] = line.split("\t");
+      return { headword, reading, pos, familiar: mark === "1" } as Word;
     });
 }
