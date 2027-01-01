@@ -16,34 +16,45 @@ const SOUND_OF = new Map<string, string>(
 
 const SMALL_KANA = new Set("ァィゥェォャュョヮ");
 
+export interface Mora {
+  /** カタカナ。「キャ」のように小さいかなを含むことがある */
+  kana: string;
+  /** 母音は a i u e o、「ン」は n、「ッ」は q */
+  sound: string;
+}
+
 /**
- * 読みを、1音を1文字で表した並びに直す。韻の判定に使う。
+ * 読みを1音ずつに分ける。
  *
- * - 母音は a i u e o、「ン」は n、「ッ」は q
  * - 「ャ」などの小さいかなは、前のかなと合わせて1音
  * - 「ー」は前の母音をのばす
  * - 「コウ」は「コオ」、「ケイ」は「ケエ」と同じ音とみなす
  *
  * かな以外の文字を含むときは null を返す。
  */
-export function toVowels(reading: string): string | null {
-  let result = "";
+export function toMoras(reading: string): Mora[] | null {
+  const moras: Mora[] = [];
   for (const kana of toKatakana(reading)) {
-    const previous = result.at(-1);
+    const previous = moras.at(-1);
     if (kana === "ー") {
       if (previous === undefined) return null;
-      result += previous;
+      moras.push({ kana, sound: previous.sound });
       continue;
     }
     const sound = SOUND_OF.get(kana);
     if (sound === undefined) return null;
     if (SMALL_KANA.has(kana) && previous !== undefined) {
-      result = result.slice(0, -1) + sound;
-    } else if ((kana === "ウ" && previous === "o") || (kana === "イ" && previous === "e")) {
-      result += previous;
+      moras[moras.length - 1] = { kana: previous.kana + kana, sound };
     } else {
-      result += sound;
+      const lengthens =
+        (kana === "ウ" && previous?.sound === "o") || (kana === "イ" && previous?.sound === "e");
+      moras.push({ kana, sound: lengthens ? previous!.sound : sound });
     }
   }
-  return result;
+  return moras;
+}
+
+/** 読みを、1音を1文字で表した並びに直す。韻の判定に使う。分け方は toMoras と同じ */
+export function toVowels(reading: string): string | null {
+  return toMoras(reading)?.map((mora) => mora.sound).join("") ?? null;
 }
