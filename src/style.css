@@ -1,15 +1,251 @@
 :root {
-  color-scheme: light dark;
-  font-family: system-ui, sans-serif;
-  line-height: 1.7;
+  --paper: #f4f5f1;
+  --ink: #23302b;
+  --muted: #5c6962;
+  --line: #d5dad3;
+  --red: #a63a2b;
+  --blue: #2d5a78;
+  --green: #4b6b32;
+  color-scheme: light;
+  /* 読み込みを軽くするため、端末に入っている明朝体を使う */
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", "Noto Serif JP", serif;
+  line-height: 1.6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 body {
   margin: 0;
+  background: var(--paper);
+  color: var(--ink);
 }
 
 main {
-  max-width: 40rem;
+  max-width: 35rem;
   margin: 0 auto;
-  padding: 2rem 1rem;
+  padding: 1.25rem 1.25rem 10rem;
+}
+
+h1 {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+
+button,
+input {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  min-height: 44px;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+#search {
+  display: flex;
+  margin-top: 0.6rem;
+  border-bottom: 1.5px solid var(--ink);
+}
+
+#search:focus-within {
+  border-color: var(--red);
+}
+
+#query {
+  flex: 1;
+  min-width: 0;
+  padding: 0.3rem 0.1rem;
+  font-size: 2rem;
+  letter-spacing: 0.1em;
+  outline: 0;
+}
+
+#query::placeholder {
+  color: #a3ada7;
+}
+
+#clear {
+  width: 44px;
+  color: var(--muted);
+  font-size: 1.4rem;
+}
+
+#status {
+  min-height: 2.2rem;
+  margin: 0.75rem 0 0.25rem;
+  color: var(--muted);
+}
+
+#status b {
+  margin-right: 0.5rem;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.sound-a {
+  color: var(--red);
+}
+
+.sound-u,
+.sound-o {
+  color: var(--blue);
+}
+
+.sound-i,
+.sound-e {
+  color: var(--green);
+}
+
+#examples {
+  margin: 0;
+  color: var(--muted);
+}
+
+#examples button {
+  padding: 0 0.4rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+#toolbar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+
+#toolbar button {
+  padding: 0 0.4rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+#toolbar [aria-pressed="true"] {
+  box-shadow: inset 0 -2px var(--red);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+#results {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#results [aria-pressed="true"] {
+  color: var(--red);
+}
+
+.list button {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  width: 100%;
+  padding: 0.55rem 0.1rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.list .headword {
+  min-width: 4.2em;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.list .reading {
+  color: var(--muted);
+}
+
+.tile {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 1.25rem;
+  padding-top: 0.75rem !important;
+}
+
+.tile button {
+  padding: 0.1rem;
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+.tile .reading {
+  display: none;
+}
+
+#more {
+  width: 100%;
+  margin-top: 1.1rem;
+  border: 1px solid var(--line);
+}
+
+footer {
+  margin-top: 1.75rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+footer a {
+  color: inherit;
+}
+
+#picked {
+  position: fixed;
+  inset: auto 0 0;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+#picked > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.9rem;
+  max-width: 35rem;
+  margin: 0 auto;
+  padding: 0.75rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom));
+}
+
+#picked p {
+  flex: 1 1 7.5rem;
+  margin: 0;
+}
+
+#picked-word {
+  margin-right: 0.6rem;
+  font-size: 1.5rem;
+}
+
+#picked-info {
+  display: inline-block;
+  font-size: 0.9rem;
+}
+
+#picked button {
+  padding: 0 0.7rem;
+  border: 1px solid #8d9a93;
+}
+
+#picked :focus-visible {
+  outline-color: var(--paper);
 }

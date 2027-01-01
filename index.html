@@ -2,17 +2,56 @@
 <html lang="ja">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
-    <meta name="description" content="日本語の韻や575で遊ぶサイト" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f4f5f1" />
+    <meta name="description" content="ひらがなやカタカナで言葉を入れると、韻を踏む日本語の言葉が見つかるサイト" />
     <link rel="icon" href="data:," />
-    <title>Kotonoha Lab</title>
+    <title>韻の検索 | Kotonoha Lab</title>
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
     <main>
-      <h1>Kotonoha Lab</h1>
-      <p>日本語の韻や575で遊ぶサイトです。韻の検索を準備しています。</p>
+      <h1>Kotonoha Lab 韻の検索</h1>
+      <form id="search">
+        <input
+          id="query"
+          type="text"
+          aria-label="韻を探す言葉(ひらがなかカタカナ)"
+          placeholder="さくら"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          enterkeyhint="search"
+        />
+        <button id="clear" type="button" aria-label="入力を消す" hidden>×</button>
+      </form>
+      <p id="status" role="status"></p>
+      <p id="examples">
+        たとえば
+        <button type="button">さくら</button>
+        <button type="button">みらい</button>
+        <button type="button">ことば</button>
+      </p>
+      <div id="toolbar" hidden>
+        <div id="lengths" role="group" aria-label="音数で絞り込む"></div>
+        <div id="views" role="group" aria-label="並べ方">
+          <button type="button" data-view="list">一覧</button>
+          <button type="button" data-view="tile">敷きつめ</button>
+        </div>
+      </div>
+      <ul id="results"></ul>
+      <button id="more" type="button" hidden></button>
+      <footer>
+        言葉と並び順は、SudachiDictとMozcの辞書を加工したものです。
+        <a href="%BASE_URL%dict/NOTICE.txt">辞書について</a>
+      </footer>
     </main>
+    <section id="picked" aria-label="選んだ言葉" hidden>
+      <div>
+        <p><strong id="picked-word"></strong><span id="picked-info"></span></p>
+        <button id="copy" type="button">コピー</button>
+        <button id="again" type="button">韻を探す</button>
+      </div>
+    </section>
   </body>
 </html>
