@@ -1,0 +1,9 @@
+# 秘密情報
+.env
+.env.*
+!.env.example
+
+# 個人用の設定
+*.local
+.claude/settings.local.json
+CLAUDE.local.md
