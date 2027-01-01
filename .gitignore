@@ -13,3 +13,6 @@ node_modules/
 dist/
 playwright-report/
 test-results/
+
+# 辞書の元データと、確認用に平文で書き出す一覧
+.cache/
