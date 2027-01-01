@@ -10,5 +10,11 @@
     "version": "35102abb61974c3688ba8db6aea47c0798918fa4",
     "url": "https://raw.githubusercontent.com/google/mozc/35102abb61974c3688ba8db6aea47c0798918fa4/src/data/dictionary_oss/",
     "sha256": "19ce8f0423f8ad7743b177b64408f91e0f167b1ec8f1cf163e68f83669cc75ee"
+  },
+  "connections": {
+    "name": "Mozc connection_single_column",
+    "version": "35102abb61974c3688ba8db6aea47c0798918fa4",
+    "url": "https://raw.githubusercontent.com/google/mozc/35102abb61974c3688ba8db6aea47c0798918fa4/src/data/dictionary_oss/connection_single_column.txt",
+    "sha256": "07aa59453223ecbff74739b5219da7bfdc6a3691a6f8a13a56fc2d4d509432c5"
   }
 }

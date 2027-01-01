@@ -80,9 +80,26 @@ input::placeholder {
   display: block;
 }
 
+.reading {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.reading[hidden] {
+  display: none;
+}
+
+/* 手で直していない読みの印 */
+.auto {
+  flex: none;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
 .yomi {
-  display: block;
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   padding: 0.1rem 0 0.35rem;
   color: var(--muted);
 }

@@ -18,7 +18,8 @@ export interface Line {
 
 /** 長さや型で、そろっているとみなす音数の差 */
 const TOLERANCE = 1;
-const SEPARATORS = /[\s、。，．,.!?！？「」『』…・]+/;
+/** 切れ目とみなす文字 */
+export const SEPARATORS = /[\s、。，．,.!?！？「」『』…・]+/;
 /** これより短い言葉は、助詞などが偶然重なりやすいので繰り返しとみなさない */
 const MIN_REPEAT = 3;
 

@@ -41,15 +41,77 @@ test("書いた行を数え、漢字の行は読みで数える。書いた文�
 
   await expect(page.getByLabel("2行目", { exact: true })).toBeFocused();
   await page.keyboard.type("青い海");
-  await expect(row(page, 2)).toContainText("読みを入れると、音数と切れ目が出ます。");
-  await page.keyboard.press("Enter");
-  await expect(page.getByLabel("2行目の読み")).toBeFocused();
-  await page.keyboard.type("あおい うみ");
+  await expect(page.getByLabel("2行目の読み")).toHaveValue("あおい うみ");
   await expect(row(page, 2).locator(".count")).toHaveText("5音−5");
   await expect(view(page, "区切り")).toContainText("1組のうち1組");
+  await page.keyboard.press("Enter");
+  await expect(page.getByLabel("3行目", { exact: true })).toBeFocused();
 
   await page.reload();
   await expect(page.getByLabel("2行目の読み")).toHaveValue("あおい うみ");
+});
+
+test("自動の読みを直すと、文を書き足しても残り、全部消すと自動に戻る", async ({ page }) => {
+  await page.goto("./rhythm/");
+  await page.getByRole("button", { name: "自分で書く" }).click();
+  const text = page.getByLabel("1行目", { exact: true });
+  const reading = page.getByLabel("1行目の読み");
+  const auto = row(page, 1).locator(".auto");
+  await text.fill("夜空を見る");
+  await expect(reading).toHaveValue("よぞらを みる");
+  await expect(auto).toBeVisible();
+
+  await reading.fill("よるぞらを みる");
+  await expect(auto).toBeHidden();
+  await text.fill("夜空を見る猫");
+  await expect(reading).toHaveValue("よるぞらを みる ねこ");
+  await page.reload();
+  await expect(reading).toHaveValue("よるぞらを みる ねこ");
+  // 辞書が届く前に書き換えても、直した所は残る
+  await text.fill("夜空を見る犬");
+  await expect(reading).toHaveValue("よるぞらを みる いぬ");
+
+  await reading.fill("");
+  await expect(row(page, 1).locator(".count")).toHaveText("8音");
+  await text.click();
+  await expect(reading).toHaveValue("よぞらを みる いぬ");
+  await expect(auto).toBeVisible();
+});
+
+test("直した読みは、行を分けてもつないでも残る", async ({ page }) => {
+  await page.goto("./rhythm/");
+  await page.getByRole("button", { name: "自分で書く" }).click();
+  await page.getByLabel("1行目", { exact: true }).fill("青い夜空");
+  await expect(page.getByLabel("1行目の読み")).toHaveValue("あおい よぞら");
+  await page.getByLabel("1行目の読み").fill("あおい よるぞら");
+  await page.getByLabel("1行目", { exact: true }).click();
+  await page.keyboard.press("End");
+  for (let i = 0; i < 2; i++) await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("Enter");
+  await expect(page.getByLabel("1行目の読み")).toHaveValue("あおい");
+  await expect(page.getByLabel("2行目の読み")).toHaveValue("よるぞら");
+  await page.keyboard.press("Backspace");
+  await expect(page.getByLabel("1行目の読み")).toHaveValue("あおい よるぞら");
+});
+
+test("読みの辞書は漢字を書くまで読み込まず、読み込めなくても手で入れられる", async ({ page }) => {
+  let requests = 0;
+  await page.route("**/dict/reading.txt", (route) => {
+    requests++;
+    return route.abort();
+  });
+  await page.goto("./rhythm/");
+  await page.getByRole("button", { name: "自分で書く" }).click();
+  await page.getByLabel("1行目", { exact: true }).fill("あおい");
+  await expect(row(page, 1).locator(".count")).toHaveText("3音");
+  expect(requests).toBe(0);
+
+  await page.getByLabel("1行目", { exact: true }).fill("青い");
+  await expect(row(page, 1)).toContainText("読みを付けられませんでした。");
+  await page.keyboard.press("Enter");
+  await expect(page.getByLabel("1行目の読み")).toBeFocused();
+  await page.keyboard.type("あおい");
+  await expect(row(page, 1).locator(".count")).toHaveText("3音");
 });
 
 test("575では、型の音数との差が出る", async ({ page }) => {

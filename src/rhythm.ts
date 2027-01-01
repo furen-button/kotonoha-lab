@@ -8,6 +8,8 @@ import {
   rhymeLength,
   type Line,
 } from "./core/rhythm.ts";
+import { rebaseReading, toReading, type ReadingDictionary } from "./core/reading.ts";
+import { loadReadingDictionary } from "./load.ts";
 import { SAMPLES, type Mode, type Row } from "./samples.ts";
 
 const STORAGE_KEY = "kotonoha:rhythm";
@@ -91,6 +93,16 @@ const copy = element("copy");
 const state = loadState();
 /** 変換の途中の行。「あおいs」のような、打ちかけのローマ字を無視する */
 let composing: number | null = null;
+/** 変換を始める前の行。変換が終わってから、手で直した読みを文の変化に合わせる */
+let beforeComposing: { index: number; text: string } | null = null;
+
+let dictionary: ReadingDictionary | null = null;
+let loading: "idle" | "loading" | "failed" = "idle";
+/** 一度付けた読み。1文字打つたびに全部の行を読み直さないようにする */
+const autoReadings = new Map<string, string>();
+const MAX_AUTO_READINGS = 500;
+/** 辞書が届く前に書き換えた行の、元の文。届いてから、手で直した読みを文の変化に合わせる */
+const waiting = new Map<Row, string>();
 let removed: { doc: string; index: number; row: Row } | null = null;
 
 function isDoc(value: unknown): value is Doc {
@@ -149,8 +161,56 @@ function needsReading(index: number): boolean {
   return parseLine(textToRead(index)) === null;
 }
 
+/** 自動で付ける読み。辞書がまだないときは空 */
+function autoReading(text: string): string {
+  if (!dictionary) return "";
+  let reading = autoReadings.get(text);
+  if (reading === undefined) {
+    if (autoReadings.size >= MAX_AUTO_READINGS) autoReadings.clear();
+    reading = toReading(dictionary, text);
+    autoReadings.set(text, reading);
+  }
+  return reading;
+}
+
+/** 手で直した読みがあればそれを、なければ自動で付けた読みを返す */
+function readingOf(index: number): string {
+  return currentDoc().rows[index]?.[1] || autoReading(textToRead(index));
+}
+
+/** 読みの要る行が初めて出てきたときに、辞書を読み込む */
+function loadDictionaryIfNeeded(): void {
+  const isNeeded = currentDoc().rows.some((row, i) => needsReading(i) && (!row[1] || waiting.has(row)));
+  if (dictionary || loading !== "idle" || !isNeeded) return;
+  loading = "loading";
+  loadReadingDictionary()
+    .then((loaded) => {
+      dictionary = loaded;
+      loading = "idle";
+      for (const [row, before] of waiting) rewrite(row, before, row[0]);
+      waiting.clear();
+    })
+    .catch(() => {
+      loading = "failed";
+    })
+    .finally(update);
+}
+
+/** 文を書き換える。手で直した読みは残し、書き換えた所の読みだけを差し替える */
+function rewrite(row: Row, before: string, after: string): void {
+  row[0] = after;
+  if (!row[1] || before === after) return;
+  if (!dictionary) {
+    if (!waiting.has(row)) waiting.set(row, before);
+    return;
+  }
+  const auto = autoReading(after);
+  const reading = rebaseReading(autoReading(before), auto, row[1]) ?? row[1];
+  row[1] = reading === auto ? "" : reading;
+}
+
 function readRow(index: number): Line | null {
-  const line = parseLine(needsReading(index) ? (currentDoc().rows[index]?.[1] ?? "") : textToRead(index));
+  const line = parseLine(needsReading(index) ? readingOf(index) : textToRead(index));
   return line?.moras.length ? line : null;
 }
 
@@ -279,10 +339,29 @@ function createStrip(result: Result, line: Line, shows: (view: View) => boolean)
   return strip;
 }
 
+/** 音数を出せない理由 */
+function describeMissing(index: number): string {
+  if (readingOf(index).trim()) return "読みは、ひらがなかカタカナだけで入れてください。";
+  if (loading === "loading") return "読みを付けています。";
+  return "読みを付けられませんでした。読みを入れると、音数と切れ目が出ます。";
+}
+
+function drawReading(item: Element, index: number): void {
+  const input = item.querySelector<HTMLInputElement>(".yomi")!;
+  const auto = autoReading(textToRead(index));
+  const isAuto = auto !== "" && !currentDoc().rows[index]?.[1];
+  input.parentElement!.hidden = !needsReading(index);
+  input.placeholder = auto || "よみを かなで";
+  // 打っている途中の欄は書き換えない。全部消したときは、自動の読みを薄く見せておく
+  if (input !== document.activeElement) input.value = readingOf(index);
+  item.querySelector<HTMLElement>(".auto")!.hidden = !isAuto;
+  input.setAttribute("aria-label", `${index + 1}行目の読み${isAuto ? "（自動）" : ""}`);
+}
+
 function drawRow(item: Element, index: number, result: Result): void {
   const shows = (view: View) => state.view === null || state.view === view;
   const { line } = result;
-  item.querySelector<HTMLElement>(".yomi")!.hidden = !needsReading(index);
+  drawReading(item, index);
 
   const count = item.querySelector(".count")!;
   const drawing = item.querySelector(".drawing")!;
@@ -290,12 +369,7 @@ function drawRow(item: Element, index: number, result: Result): void {
   drawing.replaceChildren();
   if (!line) {
     if (!needsReading(index)) return;
-    const reading = currentDoc().rows[index]?.[1].trim();
-    drawing.append(
-      create("p", "note", reading
-        ? "読みは、ひらがなかカタカナだけで入れてください。"
-        : "読みを入れると、音数と切れ目が出ます。"),
-    );
+    drawing.append(create("p", "note", describeMissing(index)));
     return;
   }
 
@@ -317,6 +391,7 @@ function drawRow(item: Element, index: number, result: Result): void {
 
 /** 入力欄はそのままにして、判定の結果だけを描き直す */
 function update(): void {
+  loadDictionaryIfNeeded();
   const analysis = analyse();
   const columns = Math.max(
     MIN_COLUMNS,
@@ -356,7 +431,6 @@ function createRow([text, reading]: Row, index: number): HTMLLIElement {
   const textInput = createInput("text", text, name);
   if (state.doc === MINE && index === 0) textInput.placeholder = "ここに書く";
   const readingInput = createInput("yomi", reading, `${name}の読み`);
-  readingInput.placeholder = "よみを かなで";
   const remove = create("button", "remove", "×");
   remove.type = "button";
   remove.setAttribute("aria-label", `${name}を消す`);
@@ -364,13 +438,16 @@ function createRow([text, reading]: Row, index: number): HTMLLIElement {
   const top = create("div", "top");
   top.append(textInput, create("span", "count"), remove);
   const item = create("li");
-  item.append(top, readingInput, create("div", "drawing"));
+  const readingRow = create("div", "reading");
+  readingRow.append(readingInput, create("span", "auto", "自動"));
+  item.append(top, readingRow, create("div", "drawing"));
   return item;
 }
 
 /** 行の数や順番が変わったときに、入力欄から作り直す */
 function buildRows(): void {
   composing = null;
+  beforeComposing = null;
   undo.hidden = removed?.doc !== state.doc;
   lines.replaceChildren(...currentDoc().rows.map(createRow));
   update();
@@ -431,8 +508,8 @@ function rowIndex(target: EventTarget | null): number {
   return item ? [...lines.children].indexOf(item) : -1;
 }
 
-function addRow(index: number, text = ""): void {
-  currentDoc().rows.splice(index, 0, [text, ""]);
+function addRow(index: number, row: Row = ["", ""]): void {
+  currentDoc().rows.splice(index, 0, row);
   buildRows();
   focusRow(index);
 }
@@ -443,14 +520,37 @@ lines.addEventListener("input", (event) => {
   const row = currentDoc().rows[index];
   if (!row) return;
   const isText = input.classList.contains("text");
-  row[isText ? 0 : 1] = input.value;
+  if (loading === "failed") loading = "idle"; // 書き続けたら、もう一度読み込んでみる
   composing = isText && (event as InputEvent).isComposing ? index : null;
+  if (!isText) {
+    row[1] = input.value === autoReading(textToRead(index)) ? "" : input.value;
+  } else if (composing !== null) {
+    beforeComposing ??= { index, text: row[0] };
+    row[0] = input.value;
+  } else {
+    settleRow(index, input.value);
+  }
   update();
 });
-lines.addEventListener("compositionend", () => {
+lines.addEventListener("compositionend", (event) => {
   composing = null;
+  const input = event.target as HTMLInputElement;
+  if (input.classList.contains("text")) settleRow(rowIndex(input), input.value);
   update();
 });
+// 読みの欄から離れたら、消したままの欄に自動の読みを戻す
+lines.addEventListener("focusout", (event) => {
+  const input = event.target as HTMLElement;
+  if (input.classList.contains("yomi")) setTimeout(update);
+});
+
+/** 書き終わった文を行に入れる */
+function settleRow(index: number, text: string): void {
+  const row = currentDoc().rows[index];
+  if (!row) return;
+  rewrite(row, beforeComposing?.index === index ? beforeComposing.text : row[0], text);
+  beforeComposing = null;
+}
 
 lines.addEventListener("keydown", (event) => {
   // 変換を確定する Enter では、行を分けない。keyCode は isComposing が外れて届く Safari 向け
@@ -466,18 +566,23 @@ lines.addEventListener("keydown", (event) => {
 
   if (event.key === "Enter") {
     event.preventDefault();
-    const reading = inputAt(index, "yomi");
     if (!isText) addRow(index + 1);
     else if (caret < input.value.length) {
-      row[0] = input.value.slice(0, caret);
-      addRow(index + 1, input.value.slice(input.selectionEnd ?? caret));
-    } else if (needsReading(index) && reading?.value === "") reading.focus();
+      const [text, reading] = row;
+      const next: Row = ["", reading];
+      rewrite(next, text, input.value.slice(input.selectionEnd ?? caret));
+      rewrite(row, text, input.value.slice(0, caret));
+      addRow(index + 1, next);
+    } else if (loading === "failed" && needsReading(index) && !row[1]) inputAt(index, "yomi")?.focus();
     else addRow(index + 1);
   } else if (event.key === "Backspace" && isText && index > 0 && caret === 0 && input.selectionEnd === 0) {
     event.preventDefault();
     const before = rows[index - 1]!;
     const end = before[0].length;
-    rows.splice(index - 1, 2, [before[0] + row[0], [before[1], row[1]].filter(Boolean).join(" ")]);
+    // どちらかを手で直していたら、その読みを残す
+    const reading =
+      before[1] || row[1] ? [readingOf(index - 1), readingOf(index)].filter(Boolean).join(" ") : "";
+    rows.splice(index - 1, 2, [before[0] + row[0], reading]);
     buildRows();
     focusRow(index - 1, end);
   } else if (isText && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
@@ -504,7 +609,8 @@ lines.addEventListener("paste", (event) => {
   const caret = texts[last]!.length;
   texts[0] = input.value.slice(0, input.selectionStart ?? 0) + texts[0];
   texts[last] += input.value.slice(input.selectionEnd ?? 0);
-  currentDoc().rows.splice(index, 1, ...texts.map((text, i): Row => [text, i === 0 ? row[1] : ""]));
+  rewrite(row, row[0], texts[0]);
+  currentDoc().rows.splice(index + 1, 0, ...texts.slice(1).map((text): Row => [text, ""]));
   buildRows();
   focusRow(index + last, caret);
 });
