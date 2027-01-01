@@ -7,3 +7,9 @@
 *.local
 .claude/settings.local.json
 CLAUDE.local.md
+
+# 生成物
+node_modules/
+dist/
+playwright-report/
+test-results/
