@@ -1,4 +1,5 @@
 import { decodeWords, type Word } from "./core/dict.ts";
+import { decodeReadingDictionary, type ReadingDictionary } from "./core/reading.ts";
 
 const shards = new Map<string, Promise<Word[]>>();
 
@@ -19,4 +20,11 @@ async function fetchShard(key: string): Promise<Word[]> {
   if (response.status === 404) return [];
   if (!response.ok) throw new Error(`辞書を読み込めません: HTTP ${response.status}`);
   return decodeWords(await response.text());
+}
+
+/** 読みを付けるための辞書を読む。約1.4MBあるので、要るときにだけ呼ぶ */
+export async function loadReadingDictionary(): Promise<ReadingDictionary> {
+  const response = await fetch(`${import.meta.env.BASE_URL}dict/reading.txt`);
+  if (!response.ok) throw new Error(`読みの辞書を読み込めません: HTTP ${response.status}`);
+  return decodeReadingDictionary(await response.text());
 }

@@ -1,4 +1,4 @@
-このフォルダの辞書(*.txt、index.json)は、SudachiDict の small 版を
+韻の検索に使う辞書(母音の名前が付いた *.txt と index.json)は、SudachiDict の small 版を
 加工したものです。次の変更を加えています。
 
 - 固有名詞、数詞、記号などを除き、動詞と形容詞は終止形だけを残した
@@ -49,7 +49,13 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ------------------------------------------------------------------------
 
 語の並び順と、なじみのある語の印は、Mozc の辞書(dictionary_oss)を
-加工したものです。
+加工したものです。読みを付けるための辞書(reading.txt)も、Mozc の辞書と
+品詞のつながりにくさの表を加工したものです。次の変更を加えています。
+
+- 出にくい語と、短い語の組み合わせで読める語を除いた
+- 似た品詞をまとめ、数値を粗くした
+- 数と助数詞の読みを補った
+
 https://github.com/google/mozc
 
 Copyright 2010-2018, Google Inc.

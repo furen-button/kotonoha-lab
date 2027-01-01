@@ -1,6 +1,6 @@
 export type Mode = "next" | "alternate" | "575" | "57577";
 
-/** 1行分の文と、その読み */
+/** 1行分の文と、その読み。自動で付けた読みは入れず、空にしておく */
 export type Row = [text: string, reading: string];
 
 export interface Sample {
