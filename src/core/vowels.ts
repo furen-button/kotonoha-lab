@@ -1,3 +1,5 @@
+import { toKatakana } from "./kana.ts";
+
 const ROWS = {
   a: "アカサタナハマヤラワガザダバパァャヮ",
   i: "イキシチニヒミリヰギジヂビピィ",
@@ -13,10 +15,6 @@ const SOUND_OF = new Map<string, string>(
 );
 
 const SMALL_KANA = new Set("ァィゥェォャュョヮ");
-
-function toKatakana(text: string): string {
-  return text.replace(/[ぁ-ゖ]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60));
-}
 
 /**
  * 読みを、1音を1文字で表した並びに直す。韻の判定に使う。
